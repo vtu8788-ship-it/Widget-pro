@@ -11,12 +11,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Giải nén Widget17.zip
+      - name: Tìm và giải nén zip
         run: |
-          unzip -q Widget17.zip -d _src
-          DIR=$(dirname "$(find _src -name gradlew | head -1)")
+          echo "== Các tệp trong kho =="
+          ls -la
+          ZIP=$(find . -maxdepth 3 -iname '*.zip' -not -path './_src/*' | head -1)
+          if [ -z "$ZIP" ]; then
+            echo "LỖI: không thấy tệp .zip nào trong kho. Hãy tải Widget17.zip lên thư mục gốc."
+            exit 1
+          fi
+          echo "Dùng zip: $ZIP"
+          unzip -q "$ZIP" -d _src
+          GW=$(find _src -name gradlew | head -1)
+          if [ -z "$GW" ]; then
+            echo "LỖI: trong zip không có gradlew. Nội dung zip:"
+            find _src | head -40
+            exit 1
+          fi
+          DIR=$(dirname "$GW")
           echo "PROJECT_DIR=$DIR" >> "$GITHUB_ENV"
-          chmod +x "$DIR/gradlew"
+          chmod +x "$GW"
+          echo "Thư mục dự án: $DIR"
 
       - uses: actions/setup-java@v4
         with:
